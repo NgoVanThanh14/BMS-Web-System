@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BMS MONITOR VPS</title>
+<style>
+:root{--bg0:#f8f9fc;--bg1:#ffffff;--bg2:#f3f5f9;--card:#ffffff;--card2:#f8f9fc;--line:#e0e6f2;--line2:#d0d8e8;--txt:#1a202c;--sub:#64748b;--muted:#94a3b8;--green:#22c55e;--green2:#16a34a;--yellow:#f59e0b;--red:#ef4444;--blue:#2563eb;--violet:#a855f7;--shadow:0 2px 8px rgba(0,0,0,.08);--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;width:100%}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--txt);background:linear-gradient(135deg,#f8f9fc 0%,#f0f4fa 50%,#fff 100%);padding:16px;line-height:1.45;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,0,0,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.02) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.3),transparent 85%)}
+.app{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+.topbar{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;font-size:24px;box-shadow:0 2px 8px rgba(37,99,235,.2)}
+.brand h1{font-size:18px;letter-spacing:.8px;line-height:1.1;color:#1a202c}
+.brand p{font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{border:1px solid var(--line);background:#f8f9fc;padding:7px 10px;border-radius:999px;color:var(--sub);font-size:12px;font-weight:700;white-space:nowrap;transition:color .3s,border-color .3s}
+.pill.ok{color:#16a34a;border-color:#86efac;background:#f0fdf4}
+.pill.err{color:#dc2626;border-color:#fca5a5;background:#fef2f2;animation:pulse 1.4s infinite}
+.pill.warn{color:#d97706;border-color:#fbbf24;background:#fffbeb}
+@keyframes pulse{50%{opacity:.62}}
+.hero{display:grid;grid-template-columns:1.05fr 1.8fr;gap:16px;margin-bottom:16px}
+.battery-card,.card{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow)}
+.battery-card{padding:18px;display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;overflow:hidden;position:relative}
+.battery-card::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(37,99,235,.08);right:-70px;top:-70px;filter:blur(4px)}
+.soc-ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#2563eb 0deg,#e5e7eb 0deg);box-shadow:0 2px 12px rgba(37,99,235,.15);position:relative}
+.soc-ring::before{content:"";position:absolute;inset:17px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.soc-inner{position:relative;text-align:center}
+.soc-num{font-size:34px;font-weight:900;letter-spacing:-1px;color:#1a202c}
+.soc-lbl{font-size:11px;color:var(--sub);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.pack-state{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#22c55e;font-weight:800;transition:color .3s}
+.headline h2{font-size:22px;margin-bottom:7px;color:#1a202c}
+.headline p{color:var(--sub);font-size:13px;margin-bottom:14px}
+.meter{height:13px;border-radius:999px;background:#e5e7eb;border:1px solid var(--line);overflow:hidden}
+.meter span{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);transition:width .3s ease}
+.mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.mini{background:#f8f9fc;border:1px solid var(--line);border-radius:10px;padding:10px;transition:background .3s}
+.mini b{font-size:18px;color:#1a202c}
+.mini small{display:block;color:var(--muted);font-size:11px;margin-top:2px;text-transform:uppercase;font-weight:800;letter-spacing:.5px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:108px;position:relative;overflow:hidden;transition:transform .2s}
+.kpi::after{content:"";position:absolute;right:-28px;bottom:-28px;width:82px;height:82px;border-radius:50%;background:rgba(0,0,0,.03)}
+.kpi .ic{font-size:20px;margin-bottom:6px}
+.kpi .val{font-size:24px;font-weight:900;letter-spacing:-.6px;transition:color .3s;color:#1a202c}
+.kpi .lbl{color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+.green{color:#22c55e}
+.yellow{color:#f59e0b}
+.red{color:#ef4444}
+.blue{color:#2563eb}
+.violet{color:#a855f7}
+.tabs{position:sticky;top:10px;z-index:5;display:flex;gap:8px;overflow-auto;padding:8px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.tab{border:0;cursor:pointer;padding:11px 14px;border-radius:8px;background:transparent;color:var(--sub);font:inherit;font-size:13px;font-weight:850;white-space:nowrap;transition:.22s}
+.tab:hover{background:#f8f9fc;color:var(--txt)}
+.tab.active{background:linear-gradient(135deg,rgba(37,99,235,.1),rgba(59,130,246,.08));color:#2563eb;box-shadow:none;border:1px solid rgba(37,99,235,.2)}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{padding:16px;margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#475569}
+.hint{font-size:12px;color:var(--muted)}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.info{border:1px solid var(--line);background:#f8f9fc;border-radius:10px;padding:12px;transition:background .3s}
+.info .v{font-size:20px;font-weight:900;transition:color .3s;color:#1a202c}
+.info .l{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:800;margin-top:2px}
+.status-grid{display:flex;flex-wrap:wrap;gap:9px}
+.flag{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:#f8f9fc;color:var(--muted);font-size:12px;font-weight:850;transition:.2s}
+.flag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.flag.on-ok{color:#16a34a;border-color:#86efac;background:#f0fdf4}
+.flag.on-ok::before{background:#22c55e;box-shadow:0 0 12px rgba(34,197,94,.4)}
+.flag.on-yel{color:#d97706;border-color:#fbbf24;background:#fffbeb}
+.flag.on-yel::before{background:#f59e0b;box-shadow:0 0 12px rgba(245,158,11,.4)}
+.flag.on-err{color:#dc2626;border-color:#fca5a5;background:#fef2f2}
+.flag.on-err::before{background:#ef4444;box-shadow:0 0 12px rgba(239,68,68,.4)}
+.cell-panel{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow);margin-bottom:16px}
+.cell-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.cell-title-wrap{display:flex;align-items:flex-start;gap:12px}
+.cell-accent{width:4px;height:22px;border-radius:999px;background:linear-gradient(180deg,#2563eb,#1e40af);box-shadow:0 0 18px rgba(37,99,235,.2)}
+.cell-title{font-size:17px;letter-spacing:4px;text-transform:uppercase;color:#475569}
+.cell-sub{margin-top:5px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#94a3b8}
+.cell-panel-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.active-badge{padding:7px 14px;border-radius:999px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e40af;font-size:12px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.inline-stat{font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;transition:color .3s}
+.inline-stat b{margin-left:6px;font-size:19px;letter-spacing:0;color:#f59e0b;transition:color .3s}
+.inline-stat.avg b{color:#2563eb}
+.cell-summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.cell-chip{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#f8f9fc}
+.cell-chip .chip-l{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-bottom:5px}
+.cell-chip .chip-v{font-size:18px;font-weight:900;color:#1a202c;transition:color .3s}
+.cell-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;will-change:contents}
+.cell{position:relative;overflow:hidden;padding:12px 10px 11px;border-radius:10px;border:1px solid var(--line);background:#f8f9fc;box-shadow:none;transition:.22s;cursor:pointer}
+.cell::before{content:'';position:absolute;left:0;right:0;top:0;height:28px;background:#f0f4fa}
+.cell::after{content:'';position:absolute;top:9px;right:11px;width:7px;height:7px;border-radius:50%;background:#e5e7eb;box-shadow:0 0 12px rgba(0,0,0,.05)}
+.cell:hover{transform:translateY(-2px);border-color:var(--line);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.cell .n{position:relative;display:flex;justify-content:center;align-items:center;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:2px;margin-bottom:12px}
+.cell .mv{position:relative;text-align:center;font-size:22px;font-weight:900;letter-spacing:-.4px;color:#2563eb;transition:color .3s}
+.cell .dv{position:relative;text-align:center;margin-top:4px;color:var(--sub);font-size:12px;transition:color .3s}
+.cell.warn,.cell.min,.cell.uv{border-color:#fbbf24;background:#fffbeb}
+.cell.warn::before,.cell.min::before,.cell.uv::before{background:#fef3c7}
+.cell.warn::after,.cell.min::after,.cell.uv::after{background:#f59e0b;box-shadow:0 0 12px rgba(245,158,11,.3)}
+.cell.warn .mv,.cell.min .mv,.cell.uv .mv{color:#d97706}
+.cell.warn .dv,.cell.min .dv,.cell.uv .dv{color:#b45309}
+.cell.max{border-color:#bfdbfe;box-shadow:none}
+.cell.ov{border-color:#fca5a5;background:#fef2f2}
+.cell.ov::before{background:#fee2e2}
+.cell.ov::after{background:#ef4444;box-shadow:0 0 12px rgba(239,68,68,.3)}
+.cell.ov .mv{color:#dc2626}
+.cell.ov .dv{color:#b91c1c}
+.cell.no-data{opacity:.6;border-color:var(--line);background:#f8f9fc}
+.cell.no-data::after{background:#d1d5db;box-shadow:none}
+.cell.no-data .mv{color:var(--muted)}
+.cell.no-data .dv{color:#cbd5e1}
+.alert-list{display:grid;gap:10px}
+.alert{border:1px solid #fca5a5;border-left:5px solid #ef4444;background:#fef2f2;border-radius:10px;padding:12px;animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(-20px);opacity:0}to{transform:none;opacity:1}}
+.alert b{display:block;margin-bottom:3px;color:#dc2626}
+.alert small{color:var(--muted);font-size:11px}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;background:#f8f9fc}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:8px;background:#f8f9fc;color:var(--txt);padding:12px 15px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;transition:.22s}
+.btn:hover{transform:translateY(-2px);border-color:#bfdbfe;color:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,.1)}
+.btn.danger:hover{color:#dc2626;border-color:#fca5a5;box-shadow:0 4px 12px rgba(239,68,68,.1)}
+.btn.active-on{color:#16a34a;border-color:#86efac;background:#f0fdf4}
+.btn.active-off{color:#dc2626;border-color:#fca5a5;background:#fef2f2}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.field label{display:block;font-size:11px;color:var(--sub);font-weight:850;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.field input,.field select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);padding:11px 12px;font:inherit;transition:border-color .2s}
+.field input:focus,.field select:focus{outline:0;border-color:#bfdbfe;box-shadow:0 0 0 4px rgba(37,99,235,.1)}
+.toggle{display:flex;gap:10px;align-items:center}
+.toggle input{width:20px;height:20px;accent-color:#2563eb;cursor:pointer}
+.saved{color:#22c55e;font-size:13px;font-weight:850;margin-left:10px;opacity:0;transition:.25s}
+.raw{white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;color:#475569;background:#f8f9fc;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;font-family:monospace}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.chart-box{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;min-height:300px;position:relative;overflow:hidden}
+.chart-box::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.01));pointer-events:none}
+.chart-box-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chart-box-title b{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#1a202c;font-weight:850}
+.chart-box-title span{font-size:11px;color:var(--muted);font-weight:800}
+.chart-box-title .status{display:flex;align-items:center;gap:6px;font-size:12px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:dotBlink 1.5s infinite}
+@keyframes dotBlink{50%{opacity:.5}}
+.chart-box canvas{width:100%!important;height:240px!important}
+.chart-wrapper{position:relative;height:240px}
+@media(max-width:1200px){.cell-grid{grid-template-columns:repeat(6,1fr)}.kpi-grid{grid-template-columns:repeat(3,1fr)}.chart-grid{grid-template-columns:1fr}}
+@media(max-width:920px){.hero{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}.cell-summary-strip{grid-template-columns:repeat(2,1fr)}.cell-grid{grid-template-columns:repeat(4,1fr)}.cell-panel-right{width:100%;justify-content:flex-start}}
+@media(max-width:620px){body{padding:10px}.topbar{align-items:flex-start;flex-direction:column}.hero .battery-card{grid-template-columns:1fr;text-align:center}.soc-ring{margin:auto}.kpi-grid{grid-template-columns:1fr 1fr;gap:9px}.kpi{min-height:94px;padding:12px}.kpi .val{font-size:20px}.cell-grid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}.brand h1{font-size:16px}.tabs{top:6px}.tab{padding:10px 11px;font-size:12px}.chart-box{min-height:220px}.chart-box canvas{height:180px!important}}
+
+/* ================= LOAD CONTROL UI ================= */
+.load-control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.load-level-btn{min-height:54px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px}
+.load-level-btn b{font-size:16px}
+.load-level-btn small{font-size:11px;color:var(--muted);font-weight:800}
+.load-level-btn.active-on{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8}
+.load-state-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.load-state{border:1px solid var(--line);background:#f8f9fc;border-radius:10px;padding:10px}
+.load-state .l{font-size:11px;color:var(--muted);font-weight:850;text-transform:uppercase;letter-spacing:.5px}
+.load-state .v{font-size:18px;font-weight:900;margin-top:4px;color:#64748b}
+.load-state.on{border-color:#86efac;background:#f0fdf4}
+.load-state.on .v{color:#16a34a}
+.load-state.off{border-color:#fca5a5;background:#fef2f2}
+.load-state.off .v{color:#dc2626}
+.load-select-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.load-select-row select{min-width:180px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);padding:11px 12px;font:inherit}
+.load-note{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid #fed7aa;background:#fff7ed;color:#9a3412;font-size:12px}
+.load-status-text{margin-top:10px;color:var(--sub);font-size:13px;font-weight:800}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">⚡</div><div><h1>BMS MONITOR</h1><p>Giám sát pin Li-ion qua ESP32 → MQTT → VPS</p></div></div>
+    <div class="top-actions">
+      <span id="connStatus" class="pill err">OFFLINE</span>
+      <span id="wsStatus" class="pill">WS --</span>
+      <span id="modeStatus" class="pill">--</span>
+      <span id="lastUpdate" class="pill">Chưa có dữ liệu</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="battery-card">
+      <div class="soc-ring" id="socRing"><div class="soc-inner"><div class="soc-num" id="socPct">--%</div><div class="soc-lbl">SOC</div><div class="pack-state" id="packState">● WAIT</div></div></div>
+      <div class="headline"><h2>Bộ pin</h2><p>Điện áp, dòng điện, công suất, nhiệt độ và bảo vệ</p><div class="meter"><span id="socBar"></span></div><div class="mini-grid"><div class="mini"><b id="energyKwh">--</b><small>Năng lượng</small></div><div class="mini"><b id="estTime">--</b><small>Ước tính thời gian</small></div></div></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="ic">🔋</div><div class="val green" id="packV">--</div><div class="lbl">Điện áp / V</div></div>
+      <div class="kpi"><div class="ic">↔️</div><div class="val" id="currA">--</div><div class="lbl">Dòng điện / A</div></div>
+      <div class="kpi"><div class="ic">⚡</div><div class="val blue" id="powerKw">--</div><div class="lbl">Công suất / kW</div></div>
+      <div class="kpi"><div class="ic">🌡️</div><div class="val" id="maxTemp">--</div><div class="lbl">Nhiệt độ / °C</div></div>
+      <div class="kpi"><div class="ic">📉</div><div class="val yellow" id="deltaMv">--</div><div class="lbl">Chênh lệch cell / mV</div></div>
+      <div class="kpi"><div class="ic">🔁</div><div class="val violet" id="cycles">--</div><div class="lbl">Chu kỳ sạc xả</div></div>
+      <div class="kpi"><div class="ic">🧪</div><div class="val" id="capRemain">--</div><div class="lbl">Dung lượng còn / Ah</div></div>
+      <div class="kpi"><div class="ic">🏁</div><div class="val" id="capFull">--</div><div class="lbl">Dung lượng đầy / Ah</div></div>
+    </div>
+  </section>
+
+  <nav class="tabs">
+  <button class="tab active" data-tab="overview" onclick="switchTab('overview')">📊 Tổng quan</button>
+  <button class="tab" data-tab="cells" onclick="switchTab('cells')">🔋 Cell</button>
+  <button class="tab" data-tab="alerts" onclick="switchTab('alerts')">⚠️ Cảnh báo</button>
+ <button class="tab" onclick="window.location.href='/dashboard/history.html'">📊 Lịch sử</button>
+  <button class="tab" data-tab="control" onclick="switchTab('control')">🎮 Điều khiển</button>
+  <button class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ Cài đặt</button>
+  <button class="tab" data-tab="diagnostic" onclick="switchTab('diagnostic')">🧩 Chẩn đoán</button>
+</nav>
+
+  <main>
+    <div id="page-overview" class="page active">
+      <div class="grid-2">
+        <section class="card"><div class="card-head"><h3>🌡️ Nhiệt độ</h3><span class="hint">Cảm biến BMS chính</span></div><div style="padding:20px;text-align:center"><div style="font-size:48px;font-weight:900;color:var(--green);margin-bottom:10px" id="tempDisplay">--°C</div><div style="color:var(--sub);font-size:12px">Trạng thái: <span id="tempStatus">--</span></div></div></section>
+        <section class="card"><div class="card-head"><h3>📡 Trạng thái bảo vệ</h3><span class="hint">MOSFET / Bảo vệ</span></div><div class="status-grid" id="flagsRow"></div></section>
+      </div>
+
+      <section class="card">
+        <div class="card-head"><h3>📈 Biểu đồ realtime - Tối ưu hóa</h3><span class="hint">Dữ liệu cập nhật mượt mà từ WebSocket hoặc Polling</span></div>
+        <div class="chart-grid">
+          <div class="chart-box">
+            <div class="chart-box-title">
+              <b>SOC (Trạng thái pin)</b>
+              <div class="status"><span class="status-dot"></span><span id="soc-status">LIVE</span></div>
+            </div>
+            <div class="chart-wrapper"><canvas id="socChart"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-box-title">
+              <b>Điện áp pack</b>
+              <span id="volt-range">-- V</span>
+            </div>
+            <div class="chart-wrapper"><canvas id="voltageChart"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-box-title">
+              <b>Dòng điện</b>
+              <span id="curr-range">-- A</span>
+            </div>
+            <div class="chart-wrapper"><canvas id="currentChart"></canvas></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-box-title">
+              <b>Nhiệt độ</b>
+              <span id="temp-range">-- °C</span>
+            </div>
+            <div class="chart-wrapper"><canvas id="tempChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card"><div class="card-head"><h3>📌 Thông số chi tiết</h3><span class="hint">Từ dữ liệu BMS</span></div><div class="info-grid"><div class="info"><div class="v" id="cellCount">--</div><div class="l">Số cell online</div></div><div class="info"><div class="v green" id="cellMax">--</div><div class="l">Cell cao nhất</div></div><div class="info"><div class="v blue" id="cellMin">--</div><div class="l">Cell thấp nhất</div></div><div class="info"><div class="v" id="cellAvg">--</div><div class="l">Cell trung bình</div></div><div class="info"><div class="v" id="canAge">--</div><div class="l">Độ trễ CAN</div></div><div class="info"><div class="v" id="healthText">--</div><div class="l">Tình trạng</div></div></div></section>
+    </div>
+
+    <div id="page-cells" class="page">
+      <section class="cell-panel">
+        <div class="cell-panel-head">
+          <div class="cell-title-wrap">
+            <span class="cell-accent"></span>
+            <div>
+              <div class="cell-title">Điện áp cell</div>
+              <div class="cell-sub" id="cellPackMeta">-- CELLS • LIVE</div>
+            </div>
+          </div>
+          <div class="cell-panel-right">
+            <span class="active-badge">ACTIVE</span>
+            <span class="inline-stat">DELTA:<b id="sDeltaInline">--</b></span>
+            <span class="inline-stat avg">AVG:<b id="sAvgInline">--</b></span>
+          </div>
+        </div>
+        <div class="cell-summary-strip">
+          <div class="cell-chip"><div class="chip-l">Tổng cell</div><div class="chip-v" id="sCells">--</div></div>
+          <div class="cell-chip"><div class="chip-l">Cell cao nhất</div><div class="chip-v" id="sMax">--</div></div>
+          <div class="cell-chip"><div class="chip-l">Cell thấp nhất</div><div class="chip-v" id="sMin">--</div></div>
+          <div class="cell-chip"><div class="chip-l">Trung bình</div><div class="chip-v" id="sAvg">--</div></div>
+        </div>
+        <div class="cell-grid" id="cellGrid"></div>
+      </section>
+    </div>
+
+    <div id="page-alerts" class="page">
+      <section class="card"><div class="card-head"><h3>⚠️ Nhật ký cảnh báo</h3><button class="btn danger" onclick="clearAlerts()">Xóa tất cả</button></div><div class="alert-list" id="alertList"><div class="empty">✅ Không có cảnh báo</div></div></section>
+    </div>
+
+    <div id="page-control" class="page">
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <h3>🔌 MOSFET sạc</h3>
+            <span class="hint">Bật/tắt đường sạc</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnChgOn" onclick="cmd('chg_on')">CHG ON</button>
+            <button class="btn" id="btnChgOff" onclick="cmd('chg_off')">CHG OFF</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>🔌 MOSFET xả</h3>
+            <span class="hint">Bật/tắt đường xả</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btnDsgOn" onclick="cmd('dsg_on')">DSG ON</button>
+            <button class="btn" id="btnDsgOff" onclick="cmd('dsg_off')">DSG OFF</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>🧪 Điều khiển tải thử nghiệm</h3>
+          <span class="hint">Web → NodeJS → MQTT → ESP32 → 4 relay tải</span>
+        </div>
+
+        <div class="load-select-row">
+          <label for="loadDeviceSelect"><b>Thiết bị:</b></label>
+          <select id="loadDeviceSelect"></select>
+          <button class="btn" onclick="loadDevicesForLoadControl()">Tải lại thiết bị</button>
+        </div>
+
+        <div class="load-control-grid">
+          <button class="btn danger load-level-btn" id="btnLoad0" onclick="setLoadLevelFromWeb(0)">
+            <b>Tắt tải</b><small>Relay 1-4 OFF</small>
+          </button>
+          <button class="btn load-level-btn" id="btnLoad250" onclick="setLoadLevelFromWeb(250)">
+            <b>250W</b><small>Đóng Relay 1</small>
+          </button>
+          <button class="btn load-level-btn" id="btnLoad500" onclick="setLoadLevelFromWeb(500)">
+            <b>500W</b><small>Đóng Relay 1 + 2</small>
+          </button>
+          <button class="btn load-level-btn" id="btnLoad750" onclick="setLoadLevelFromWeb(750)">
+            <b>750W</b><small>Đóng Relay 1 + 2 + 3</small>
+          </button>
+          <button class="btn load-level-btn" id="btnLoad1000" onclick="setLoadLevelFromWeb(1000)">
+            <b>1000W</b><small>Đóng Relay 1 + 2 + 3 + 4</small>
+          </button>
+        </div>
+
+        <div class="load-state-grid">
+          <div class="load-state" id="loadStateLevel"><div class="l">Mức tải</div><div class="v" id="loadLevelText">-- W</div></div>
+          <div class="load-state" id="loadStateR1"><div class="l">Relay 1</div><div class="v" id="loadRelay1Text">--</div></div>
+          <div class="load-state" id="loadStateR2"><div class="l">Relay 2</div><div class="v" id="loadRelay2Text">--</div></div>
+          <div class="load-state" id="loadStateR3"><div class="l">Relay 3</div><div class="v" id="loadRelay3Text">--</div></div>
+          <div class="load-state" id="loadStateR4"><div class="l">Relay 4</div><div class="v" id="loadRelay4Text">--</div></div>
+        </div>
+
+        <div id="loadControlStatus" class="load-status-text">Đang tải danh sách thiết bị...</div>
+
+        <div class="load-note">
+          Lưu ý: mức 750W và 1000W chỉ nên chạy thử trong thời gian ngắn. Điện trở tải công suất cao sẽ rất nóng, cần cầu chì và relay DC đúng dòng.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>🚨 Xử lý lỗi</h3>
+          <span class="hint">Chỉ bấm khi đã kiểm tra nguyên nhân</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn danger" onclick="cmd('clear_alarm')">CLEAR ALARM</button>
+          <button class="btn" onclick="poll()">CẬP NHẬT</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="page-settings" class="page">
+      <section class="card"><div class="card-head"><h3>⚙️ Cài đặt bảo vệ</h3><span class="hint">Ngưỡng cảnh báo và tự động</span></div><div class="form-grid"><div class="field"><label>Cảnh báo nhiệt độ (°C)</label><input type="number" id="s_temp_warn" step="0.5"></div><div class="field"><label>Ngắt sạc khi quá nhiệt (°C)</label><input type="number" id="s_temp_cutoff" step="0.5"></div><div class="field"><label>Overvoltage cell (mV)</label><input type="number" id="s_cell_ov" step="10"></div><div class="field"><label>Undervoltage cell (mV)</label><input type="number" id="s_cell_uv" step="10"></div><div class="field"><label>Quá dòng cảnh báo (A)</label><input type="number" id="s_overcurr" step="0.5"></div><div class="field"><label>Tự động ngắt sạc khi quá nhiệt</label><div class="toggle"><input type="checkbox" id="s_auto_chg"><span id="s_auto_chg_lbl">Tắt</span></div></div><div class="field"><label>Tự động ngắt tải khi quá dòng/quá nhiệt</label><div class="toggle"><input type="checkbox" id="s_auto_dsg"><span id="s_auto_dsg_lbl">Tắt</span></div></div></div><div style="margin-top:16px"><button class="btn active-on" onclick="saveSettings()">💾 LƯU</button><span class="saved" id="savedMsg">✓ Đã lưu</span></div></section>
+    </div>
+
+    <div id="page-diagnostic" class="page">
+      <section class="card"><div class="card-head"><h3>🧩 Dữ liệu JSON</h3><button class="btn" onclick="poll()">Refresh</button></div><pre class="raw" id="rawJson">Chưa có dữ liệu</pre></section>
+    </div>
+  </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1"></script>
+
+<script>
+// ================= OPTIMIZED CHART CONFIGURATION =================
+const chartConfig = {
+  animation: false,
+  responsive: true,
+  maintainAspectRatio: false,
+  interaction: {mode: 'index', intersect: false},
+  plugins: {
+    legend: {display: false},
+    filler: {propagate: true},
+    tooltip: {
+      backgroundColor: 'rgba(255,255,255,0.9)',
+      titleColor: '#1a202c',
+      bodyColor: '#64748b',
+      borderColor: 'rgba(37,99,235,0.3)',
+      borderWidth: 1,
+      padding: 10,
+      displayColors: false,
+      callbacks: {
+        title: function(context) {
+          return context[0].label || '';
+        },
+        label: function(context) {
+          var value = context.parsed.y;
+          var dataset = context.dataset.label;
+          if (!isFinite(value)) value = 0;
+          
+          if (dataset.includes('SOC')) return dataset + ': ' + value.toFixed(0) + ' %';
+          if (dataset.includes('Điện áp')) return dataset + ': ' + value.toFixed(2) + ' V';
+          if (dataset.includes('Dòng')) return dataset + ': ' + value.toFixed(2) + ' A';
+          if (dataset.includes('Nhiệt độ')) return dataset + ': ' + value.toFixed(1) + ' °C';
+          return dataset + ': ' + value.toFixed(2);
+        }
+      }
+    }
+  },
+  scales: {
+    x: {
+      ticks: {
+        color: '#64748b',
+        maxRotation: 0,
+        maxTicksLimit: 8,
+        font: {size: 11}
+      },
+      grid: {
+        color: 'rgba(224,230,242,0.4)',
+        drawBorder: false,
+        lineWidth: 0.5
+      }
+    },
+    y: {
+      ticks: {
+        color: '#64748b',
+        font: {size: 11}
+      },
+      grid: {
+        color: 'rgba(224,230,242,0.3)',
+        drawBorder: false,
+        lineWidth: 0.5
+      }
+    }
+  }
+};
+
+// ================= API CONFIG =================
+const API_HOST = ""; // Để rỗng khi chạy trên VPS: http://103.228.37.220:3000/dashboard/
+const API_BASE = (() => {
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl = params.get('api');
+  if (fromUrl) {
+    const clean = fromUrl.replace(/\/$/, '');
+    localStorage.setItem('bms_api_base', clean);
+    return clean;
+  }
+
+  if (API_HOST && API_HOST.trim()) return API_HOST.replace(/\/$/, '');
+
+  const saved = localStorage.getItem('bms_api_base');
+  if (saved && saved.trim()) return saved.replace(/\/$/, '');
+
+  // Nếu mở bằng Live Server/localhost thì mặc định gọi ESP32 AP.
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || location.protocol === 'file:') {
+    return 'http://103.228.37.220:3000';
+  }
+
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    return location.origin;
+  }
+
+  return 'http://103.228.37.220:3000';
+})();
+console.log('BMS API_BASE =', API_BASE);
+
+var cfg = {temp_warn:45, temp_cutoff:60, cell_ov_mv:4200, cell_uv_mv:3000, overcurr_a:40, auto_chg:0,auto_dsg:0};
+var lastData = null;
+var pollTimer = null;
+var realtimeConnected = false;
+var charts = {};
+
+var chartSeries = {
+  labels: [],
+  temp: [],
+  soc: [],
+  voltage: [],
+  current: [],
+  maxDataPoints: 40
+};
+
+const DEFAULT_CELL_COUNT = 13;
+
+function $(id){return document.getElementById(id)}
+function num(v,def){v=Number(v);return isFinite(v)?v:(def||0)}
+function txt(id,v){var e=$(id);if(e)e.textContent=v}
+function setCls(id,base,cls){var e=$(id);if(e)e.className=base+(cls?' '+cls:'')}
+function fmt(v,d){v=num(v,0);return v.toFixed(d)}
+function colorBySoc(s){return s>50?'#22c55e':(s>20?'#f59e0b':'#ef4444')}
+function colorByTemp(t){return t>=cfg.temp_cutoff?'red':(t>=cfg.temp_warn?'yellow':'green')}
+function getCellCount(d){var c=num(d&& (d.cell_count||d.cellCount),DEFAULT_CELL_COUNT);return c>0?Math.round(c):DEFAULT_CELL_COUNT}
+
+function setWsStatus(ok,msg){
+  var e=$('wsStatus');
+  if(!e)return;
+  if(ok){e.textContent='WS OK';e.className='pill ok'}
+  else{e.textContent=msg||'WS OFF';e.className='pill warn'}
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.classList.toggle('active', t.dataset && t.dataset.tab === name);
+  });
+  document.querySelectorAll('.page').forEach(function(p){
+    p.classList.toggle('active', p.id === 'page-' + name);
+  });
+}
+
+function loadSettings(){
+  fetch(API_BASE + '/api/settings').then(r=>r.json()).then(d=>{
+    cfg=Object.assign(cfg,d||{});
+    txt('s_auto_chg_lbl',cfg.auto_chg?'Bật':'Tắt');
+    $('s_temp_warn').value=cfg.temp_warn;
+    $('s_temp_cutoff').value=cfg.temp_cutoff;
+    $('s_cell_ov').value=cfg.cell_ov_mv;
+    $('s_cell_uv').value=cfg.cell_uv_mv;
+    $('s_overcurr').value=cfg.overcurr_a;
+    $('s_auto_chg').checked=Number(cfg.auto_chg)===1;
+    if($('s_auto_dsg')){txt('s_auto_dsg_lbl',cfg.auto_dsg?'Bật':'Tắt');$('s_auto_dsg').checked=Number(cfg.auto_dsg)===1;}
+  }).catch(e=>console.log('Settings load error',e))
+}
+
+$('s_auto_chg').addEventListener('change',function(){txt('s_auto_chg_lbl',this.checked?'Bật':'Tắt')});
+if($('s_auto_dsg')) $('s_auto_dsg').addEventListener('change',function(){txt('s_auto_dsg_lbl',this.checked?'Bật':'Tắt')});
+
+function saveSettings(){
+  var p=['temp_warn='+$('s_temp_warn').value,'temp_cutoff='+$('s_temp_cutoff').value,'cell_ov_mv='+$('s_cell_ov').value,'cell_uv_mv='+$('s_cell_uv').value,'overcurr_a='+$('s_overcurr').value,'auto_chg='+($('s_auto_chg').checked?'1':'0'),'auto_dsg='+(($('s_auto_dsg')&&$('s_auto_dsg').checked)?'1':'0')].join('&');
+  fetch(API_BASE + '/api/settings/set?'+p).then(r=>r.json()).then(d=>{
+    if(d&&d.ok){
+      cfg.temp_warn=num($('s_temp_warn').value);
+      cfg.temp_cutoff=num($('s_temp_cutoff').value);
+      cfg.cell_ov_mv=num($('s_cell_ov').value);
+      cfg.cell_uv_mv=num($('s_cell_uv').value);
+      cfg.overcurr_a=num($('s_overcurr').value);
+      cfg.auto_chg=$('s_auto_chg').checked?1:0;
+      cfg.auto_dsg=($('s_auto_dsg')&&$('s_auto_dsg').checked)?1:0;
+      var m=$('savedMsg');m.style.opacity='1';
+      setTimeout(()=>m.style.opacity='0',2200)
+    }
+  }).catch(()=>alert('Lỗi gửi cài đặt'))
+}
+
+function cmd(name){
+  if(name.indexOf('off')>-1||name==='clear_alarm'){
+    if(!confirm('Xác nhận gửi lệnh '+name+' xuống ESP32?')) return;
+  }
+
+  // [FIX] Gửi kèm device_id đang chọn ở tab Điều khiển, để backend biết
+  // publish lệnh MQTT xuống đúng thiết bị nào (khớp với route /api/cmd mới).
+  var select = $('loadDeviceSelect');
+  var deviceId = select ? select.value : '';
+  var qs = 'name=' + encodeURIComponent(name) + (deviceId ? '&device_id=' + encodeURIComponent(deviceId) : '');
+
+  fetch(API_BASE + '/api/cmd?' + qs)
+    .then(r=>r.json())
+    .then(d=>{
+      if(d && d.ok){
+        txt('lastUpdate','Đã gửi lệnh: '+name);
+        setTimeout(poll,500);
+      } else {
+        alert('Server nhận lệnh nhưng báo lỗi: ' + (d && d.error ? d.error : 'không rõ'));
+      }
+    })
+    .catch(()=>alert('Lỗi gửi lệnh. Kiểm tra NodeJS /api/cmd và MQTT command bridge.'))
+}
+
+
+function setLoadButtonActive(loadW){
+  [0,250,500,750,1000].forEach(function(w){
+    var b = $('btnLoad' + w);
+    if(b) b.classList.toggle('active-on', Number(loadW) === w);
+  });
+}
+
+function setRelayBox(idBox, idText, value){
+  var box = $(idBox);
+  var text = $(idText);
+  var on = String(value || '').toUpperCase() === 'ON' || value === true || value === 1;
+
+  if(text) text.textContent = on ? 'ON' : 'OFF';
+  if(box) box.className = 'load-state ' + (on ? 'on' : 'off');
+}
+
+function updateLoadControlUI(d){
+  if(!d) return;
+
+  var loadW = Number(d.load_level_w || d.load_w || 0);
+  if(!isFinite(loadW)) loadW = 0;
+
+  txt('loadLevelText', loadW + ' W');
+  setLoadButtonActive(loadW);
+
+  setRelayBox('loadStateR1', 'loadRelay1Text', d.load_relay_1);
+  setRelayBox('loadStateR2', 'loadRelay2Text', d.load_relay_2);
+  setRelayBox('loadStateR3', 'loadRelay3Text', d.load_relay_3);
+  setRelayBox('loadStateR4', 'loadRelay4Text', d.load_relay_4);
+}
+
+async function loadDevicesForLoadControl(){
+  var select = $('loadDeviceSelect');
+  var status = $('loadControlStatus');
+
+  if(!select || !status) return;
+
+  try{
+    var res = await fetch(API_BASE + '/api/my-devices');
+    var json = await res.json();
+
+    if(!json.ok){
+      status.textContent = 'Không lấy được danh sách thiết bị: ' + (json.error || 'Lỗi không xác định');
+      return;
+    }
+
+    select.innerHTML = '';
+
+    if(!json.devices || json.devices.length === 0){
+      var opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Chưa có thiết bị';
+      select.appendChild(opt);
+      status.textContent = 'Tài khoản này chưa được gán thiết bị.';
+      return;
+    }
+
+    json.devices.forEach(function(d){
+      var opt = document.createElement('option');
+      opt.value = d.device_id;
+      opt.textContent = d.device_name ? (d.device_id + ' - ' + d.device_name) : d.device_id;
+      select.appendChild(opt);
+    });
+
+    status.textContent = 'Sẵn sàng điều khiển tải.';
+
+  }catch(err){
+    status.textContent = 'Lỗi tải danh sách thiết bị: ' + err.message;
+  }
+}
+
+async function setLoadLevelFromWeb(loadW){
+  var select = $('loadDeviceSelect');
+  var status = $('loadControlStatus');
+
+  if(!select || !status) return;
+
+  var deviceId = select.value;
+
+  if(!deviceId){
+    alert('Chưa chọn thiết bị.');
+    return;
+  }
+
+  if(loadW === 750 || loadW === 1000){
+    var ok = confirm('Mức tải ' + loadW + 'W rất nóng. Bạn chắc chắn muốn bật?');
+    if(!ok) return;
+  }
+
+  status.textContent = 'Đang gửi lệnh ' + loadW + 'W tới ' + deviceId + '...';
+
+  try{
+    var res = await fetch(API_BASE + '/api/load-control', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        device_id: deviceId,
+        load_w: loadW
+      })
+    });
+
+    var json = await res.json();
+
+    if(!json.ok){
+      status.textContent = 'Lỗi: ' + (json.error || 'Không gửi được lệnh');
+      alert(status.textContent);
+      return;
+    }
+
+    status.textContent = json.message || ('Đã gửi lệnh ' + loadW + 'W');
+    setLoadButtonActive(loadW);
+
+  }catch(err){
+    status.textContent = 'Lỗi kết nối server: ' + err.message;
+    alert(status.textContent);
+  }
+}
+
+
+function clearAlerts(){fetch(API_BASE + '/api/alerts/clear').then(poll).catch(e=>console.log(e))}
+
+function setConn(ok,age){
+  var c=$('connStatus');
+  if(ok){c.textContent='✓ CAN OK '+age+'ms';c.className='pill ok'}
+  else{c.textContent=age?'✗ TIMEOUT '+age+'ms':'✗ OFFLINE';c.className='pill err'}
+}
+
+function createChart(canvasId, label, unit, dataArray, yMin, yMax, color, customOpt) {
+  customOpt = customOpt || {};
+  var canvas = $(canvasId);
+  if (!canvas || typeof Chart === 'undefined') return null;
+
+  var gradient = canvas.getContext('2d').createLinearGradient(0, 0, 0, 240);
+  gradient.addColorStop(0, color + '33');
+  gradient.addColorStop(1, color + '00');
+
+  return new Chart(canvas.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: chartSeries.labels,
+      datasets: [{
+        label: label,
+        data: dataArray,
+        borderColor: color,
+        backgroundColor: gradient,
+        borderWidth: customOpt.borderWidth || 2.5,
+        fill: true,
+        pointRadius: customOpt.pointRadius != null ? customOpt.pointRadius : 0,
+        pointHoverRadius: customOpt.pointHoverRadius != null ? customOpt.pointHoverRadius : 6,
+        pointBackgroundColor: color,
+        tension: customOpt.tension != null ? customOpt.tension : 0.3,
+        segment: {
+          borderDash: ctx => ctx.p0DataIndex > ctx.p1DataIndex ? [5, 5] : undefined
+        }
+      }]
+    },
+    options: {
+      ...chartConfig,
+      scales: {
+        ...chartConfig.scales,
+        y: {
+          ...chartConfig.scales.y,
+          min: yMin,
+          max: yMax,
+          title: {display: true, text: unit, color: '#64748b', font: {size: 11}},
+          ticks: {...chartConfig.scales.y.ticks, stepSize: customOpt.stepSize || undefined}
+        }
+      }
+    }
+  });
+}
+
+function initChart(){
+  if(typeof Chart==='undefined')return;
+  charts.soc = createChart('socChart', 'SOC', '%', chartSeries.soc, 0, 100, '#22c55e');
+  charts.voltage = createChart('voltageChart', 'Điện áp pack', 'V', chartSeries.voltage, null, null, '#2563eb');
+  charts.current = createChart('currentChart', 'Dòng điện', 'A', chartSeries.current, null, null, '#f59e0b');
+  charts.temp = createChart('tempChart', 'Nhiệt độ', '°C', chartSeries.temp, null, null, '#ef4444', {pointRadius:3, pointHoverRadius:5, tension:0.45, stepSize:0.1});
+}
+
+
+function autoScaleChartY(chart, data, pad, minSpan, decimals, stepSize){
+  if(!chart || !data || !data.length) return;
+  var arr = data.filter(v => isFinite(v));
+  if(!arr.length) return;
+
+  var min = Math.min(...arr);
+  var max = Math.max(...arr);
+  var span = max - min;
+
+  if(span < minSpan){
+    var mid = (min + max) / 2;
+    min = mid - minSpan / 2;
+    max = mid + minSpan / 2;
+  }
+
+  min -= pad;
+  max += pad;
+
+  var p = Math.pow(10, decimals || 1);
+  chart.options.scales.y.min = Math.floor(min * p) / p;
+  chart.options.scales.y.max = Math.ceil(max * p) / p;
+  if(stepSize) chart.options.scales.y.ticks.stepSize = stepSize;
+}
+
+function pushChartData(d){
+  if(!d)return;
+
+  var now = new Date();
+  var timeStr = now.getHours().toString().padStart(2,'0') + ':' + 
+                now.getMinutes().toString().padStart(2,'0') + ':' + 
+                now.getSeconds().toString().padStart(2,'0');
+
+  chartSeries.labels.push(timeStr);
+  chartSeries.temp.push(num(d.temp_c != null ? d.temp_c : (num(d.temp_01C, 0) / 10), 0));
+  chartSeries.soc.push(Math.max(0, Math.min(100, num(d.soc, 0))));
+  chartSeries.voltage.push(num(d.pack_v, 0));
+  chartSeries.current.push(num(d.current_a, 0));
+
+  while(chartSeries.labels.length > chartSeries.maxDataPoints){
+    chartSeries.labels.shift();
+    chartSeries.temp.shift();
+    chartSeries.soc.shift();
+    chartSeries.voltage.shift();
+    chartSeries.current.shift();
+  }
+
+  if(chartSeries.voltage.length > 0) {
+    var vMin = Math.min(...chartSeries.voltage);
+    var vMax = Math.max(...chartSeries.voltage);
+    txt('volt-range', fmt(vMin, 1) + ' - ' + fmt(vMax, 1) + ' V');
+  }
+  if(chartSeries.current.length > 0) {
+    var cMin = Math.min(...chartSeries.current);
+    var cMax = Math.max(...chartSeries.current);
+    txt('curr-range', fmt(cMin, 1) + ' - ' + fmt(cMax, 1) + ' A');
+  }
+  if(chartSeries.temp.length > 0) {
+    var tMin = Math.min(...chartSeries.temp);
+    var tMax = Math.max(...chartSeries.temp);
+    txt('temp-range', fmt(tMin, 1) + ' - ' + fmt(tMax, 1) + ' °C');
+  }
+
+  if(charts.soc) charts.soc.data.labels = chartSeries.labels;
+  if(charts.soc) charts.soc.data.datasets[0].data = chartSeries.soc;
+  if(charts.voltage) charts.voltage.data.labels = chartSeries.labels;
+  if(charts.voltage) charts.voltage.data.datasets[0].data = chartSeries.voltage;
+  if(charts.current) charts.current.data.labels = chartSeries.labels;
+  if(charts.current) charts.current.data.datasets[0].data = chartSeries.current;
+  if(charts.temp) charts.temp.data.labels = chartSeries.labels;
+  if(charts.temp) charts.temp.data.datasets[0].data = chartSeries.temp;
+
+  autoScaleChartY(charts.voltage, chartSeries.voltage, 0.2, 1.0, 1, 0.2);
+  autoScaleChartY(charts.current, chartSeries.current, 0.2, 2.0, 1, 0.5);
+  autoScaleChartY(charts.temp, chartSeries.temp, 0.2, 1.0, 1, 0.1);
+
+  Object.keys(charts).forEach(function(k){
+    if(charts[k]) charts[k].update('none');
+  });
+}
+
+function updateUI(d){
+  lastData = d || {};
+  $('rawJson').textContent = JSON.stringify(lastData, null, 2);
+  var age = num(d.can_age_ms, 999999);
+  setConn(age < 3000, age);
+  txt('canAge', age + ' ms');
+  txt('lastUpdate', new Date().toLocaleTimeString('vi-VN'));
+  
+  var packV = num(d.pack_v), curr = num(d.current_a), soc = Math.max(0, Math.min(100, num(d.soc)));
+  var remain = num(d.cap_remain), full = num(d.cap_full), power = packV * curr / 1000, energy = packV * remain / 1000;
+  
+  txt('packV', fmt(packV, 2));
+  txt('currA', (curr >= 0 ? '+' : '') + fmt(curr, 2));
+  txt('powerKw', (power >= 0 ? '+' : '') + fmt(power, 2));
+  txt('socPct', Math.round(soc) + '%');
+  txt('capRemain', fmt(remain, 1));
+  txt('capFull', fmt(full, 1));
+  txt('cycles', d.cycles != null ? d.cycles : '--');
+  txt('energyKwh', fmt(energy, 2) + ' kWh');
+  
+  $('socBar').style.width = soc + '%';
+  $('socRing').style.background = 'conic-gradient(' + colorBySoc(soc) + ' ' + (soc * 3.6) + 'deg,#e5e7eb 0deg)';
+  
+  setCls('currA', 'val', curr > 0.05 ? 'green' : (curr < -0.05 ? 'yellow' : ''));
+  var state = 'STANDBY', stateCls = 'pill';
+  if(curr > 0.05) {state = 'ĐANG SẠC'; stateCls = 'pill ok'} 
+  else if(curr < -0.05) {state = 'ĐANG XẢ'; stateCls = 'pill warn'}
+  
+  txt('modeStatus', state);
+  $('modeStatus').className = stateCls;
+  txt('packState', '● ' + state);
+  $('packState').style.color = curr < 0 ? '#f59e0b' : '#22c55e';
+  
+  var est = '--';
+  if(Math.abs(curr) > 0.1){
+    var h = 0;
+    if(curr < -0.05 && remain > 0){
+      h = remain / Math.abs(curr);
+      est = (h >= 1 ? fmt(h, 1) + ' giờ còn lại' : Math.round(h * 60) + ' phút còn lại');
+    } else if(curr > 0.05 && full > remain){
+      h = (full - remain) / Math.abs(curr);
+      est = (h >= 1 ? fmt(h, 1) + ' giờ đầy' : Math.round(h * 60) + ' phút đầy');
+    }
+  }
+  txt('estTime', est);
+  
+  var dm = num(d.delta_mv);
+  txt('deltaMv', Math.round(dm));
+  setCls('deltaMv', 'val', dm > 50 ? 'red' : (dm > 20 ? 'yellow' : 'green'));
+  
+  var temp = (d.temp_c != null) ? num(d.temp_c, 0) : (num(d.temp_01C, 0) / 10 || 0);
+  txt('tempDisplay', fmt(temp, 1) + '°C');
+  txt('maxTemp', fmt(temp, 1));
+  txt('tempStatus', colorByTemp(temp) == 'red' ? '⚠️ QUÁ NHIỆT' : (colorByTemp(temp) == 'yellow' ? '⚡ Cảnh báo' : '✓ Bình thường'));
+  setCls('maxTemp', 'val', colorByTemp(temp));
+  
+  var flags = [['CHG MOS', d.chg_mos, 'on-ok'], ['DSG MOS', d.dsg_mos, 'on-ok'], ['BALANCE', d.bal_active, 'on-yel'], ['OV PROT', d.ov_prot, 'on-err'], ['UV PROT', d.uv_prot, 'on-err'], ['OT PROT', d.ot_prot, 'on-err'], ['OC PROT', d.oc_prot, 'on-err'], ['SW CHG CUT', d.software_chg_cut, 'on-err'], ['SW DSG CUT', d.software_dsg_cut, 'on-err']];
+  $('flagsRow').innerHTML = '';
+  var hasFault = false;
+  flags.forEach(f => {
+    var s = document.createElement('span');
+    s.className = 'flag ' + (f[1] ? f[2] : '');
+    s.textContent = f[0];
+    $('flagsRow').appendChild(s);
+    if(f[2] === 'on-err' && f[1]) hasFault = true
+  });
+  txt('healthText', hasFault ? 'LỖI' : 'OK');
+  $('healthText').className = hasFault ? 'v red' : 'v green';
+  if(d.cutoff_reason){ txt('healthText', 'LỖI - ' + d.cutoff_reason); }
+
+  // Ưu tiên hiển thị trạng thái relay ngắt thật nếu ESP32 gửi lên.
+  var chgRelay = (d.relay_chg_enabled !== undefined) ? !!d.relay_chg_enabled : !!d.chg_mos;
+  var dsgRelay = (d.relay_dsg_enabled !== undefined) ? !!d.relay_dsg_enabled : !!d.dsg_mos;
+
+  $('btnChgOn').className = 'btn ' + (chgRelay ? 'active-on' : '');
+  $('btnChgOff').className = 'btn ' + (!chgRelay ? 'active-off' : '');
+  $('btnDsgOn').className = 'btn ' + (dsgRelay ? 'active-on' : '');
+  $('btnDsgOff').className = 'btn ' + (!dsgRelay ? 'active-off' : '');
+  updateLoadControlUI(d);
+  
+  var cellCountConfigured = getCellCount(d);
+  var rawCells = [];
+  if(Array.isArray(d.cells)) rawCells = d.cells;
+  else if(Array.isArray(d.cell_mv)) rawCells = d.cell_mv;
+  else if(Array.isArray(d.cell_mV)) rawCells = d.cell_mV;
+  else {
+    for(var i = 1; i <= cellCountConfigured; i++) 
+      rawCells.push(d['cell' + i + '_mv'] != null ? d['cell' + i + '_mv'] : (d['cell' + i] || 0))
+  }
+
+  var cells = [];
+  for(var i = 0; i < cellCountConfigured; i++) cells.push(num(rawCells[i], 0));
+  var valid = cells.filter(v => v > 0);
+  var min = valid.length ? Math.min(...valid) : 0, max = valid.length ? Math.max(...valid) : 0;
+  var avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0, delta = max - min;
+  var sorted = valid.slice().sort((a, b) => a - b);
+  var low2 = sorted.length > 1 ? sorted[1] : min;
+
+  [['cellCount', valid.length], ['sCells', valid.length + '/' + cellCountConfigured]].forEach(x => txt(x[0], x[1]));
+  txt('cellMax', max ? fmt(max / 1000, 3) + ' V' : '--');
+  txt('cellMin', min ? fmt(min / 1000, 3) + ' V' : '--');
+  txt('cellAvg', avg ? fmt(avg / 1000, 3) + ' V' : '--');
+  txt('sMax', max ? fmt(max / 1000, 3) + ' V' : '--');
+  txt('sMin', min ? fmt(min / 1000, 3) + ' V' : '--');
+  txt('sAvg', avg ? fmt(avg / 1000, 3) + ' V' : '--');
+  txt('sAvgInline', avg ? fmt(avg / 1000, 3) + 'V' : '--');
+  txt('sDeltaInline', delta ? Math.round(delta) + 'mV' : '0mV');
+  txt('cellPackMeta', cellCountConfigured + ' CELLS • ' + valid.length + ' ONLINE • PACK ' + fmt(packV, 1) + 'V');
+  
+  var grid = $('cellGrid');
+  var fragment = document.createDocumentFragment();
+  cells.forEach((mv, i) => {
+    var div = document.createElement('div'), cls = 'cell';
+    if(mv <= 0) cls += ' no-data';
+    else if(mv > cfg.cell_ov_mv) cls += ' ov';
+    else if(mv < cfg.cell_uv_mv) cls += ' uv';
+    else if(mv <= low2 && delta > 5) cls += ' warn';
+    else if(mv === max && max > 0) cls += ' max';
+    if(mv === min && min > 0) cls += ' min';
+    var dev = mv > 0 ? Math.round(mv - avg) : 0;
+    var sign = dev > 0 ? '+' : '';
+    div.className = cls;
+    div.title = 'Cell ' + (i + 1) + ': ' + (mv ? mv + ' mV' : 'chưa có');
+    div.innerHTML = '<div class="n">C' + (i + 1).toString().padStart(2, '0') + '</div><div class="mv">' + (mv ? fmt(mv / 1000, 3) : '--') + '</div><div class="dv">' + (mv ? (sign + dev + 'mV') : 'NO') + '</div>';
+    fragment.appendChild(div)
+  });
+  grid.innerHTML = '';
+  grid.appendChild(fragment);
+  
+  var list = $('alertList'), alerts = Array.isArray(d.alerts) ? d.alerts : [];
+  if(!alerts.length) list.innerHTML = '<div class="empty">✅ Không có cảnh báo</div>';
+  else {
+    list.innerHTML = '';
+    alerts.slice().reverse().forEach(a => {
+      var div = document.createElement('div');
+      div.className = 'alert';
+      div.innerHTML = '<b>⚠️ ' + (a.msg || 'Cảnh báo') + '</b><small>t=' + (a.t || '--') + ' ms</small>';
+      list.appendChild(div)
+    })
+  }
+}
+
+function connectWebSocket(){
+  if(typeof io === 'undefined'){
+    setWsStatus(false, 'WS NONE');
+    console.log('WebSocket library không có');
+    return;
+  }
+
+  var socket = io();
+  socket.on('connect', function(){
+    realtimeConnected = true;
+    setWsStatus(true);
+    console.log('WebSocket connected - realtime updates enabled');
+  });
+
+  socket.on('disconnect', function(){
+    realtimeConnected = false;
+    setWsStatus(false, 'WS OFF');
+    console.log('WebSocket disconnected - fallback to polling');
+  });
+
+  socket.on('bms_data', function(data){
+    updateUI(data);
+    pushChartData(data);
+  });
+
+  socket.on('error', function(error) {
+    console.error('WebSocket error:', error);
+    setWsStatus(false, 'WS ERR');
+  });
+}
+
+function poll(){
+  fetch(API_BASE + '/api/bms')
+    .then(r => r.json())
+    .then(d => {
+      updateUI(d);
+      if(!realtimeConnected) pushChartData(d);
+    })
+    .catch((err) => {
+      console.error('Poll error:', err);
+      setConn(false, 0);
+      txt('lastUpdate', 'Mất kết nối');
+    })
+}
+
+console.log('Initializing BMS Monitor Dashboard...');
+loadSettings();
+initChart();
+connectWebSocket();
+loadDevicesForLoadControl();
+poll();
+
+pollTimer = setInterval(poll, 1000);
+console.log('Dashboard initialized successfully');
+</script>
+</body>
+</html>

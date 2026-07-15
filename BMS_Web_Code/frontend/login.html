@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng nhập BMS</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+.card{width:360px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 8px 25px rgba(0,0,0,.08);padding:24px}
+h2{margin:0 0 6px;color:#0f172a}.sub{color:#64748b;margin-bottom:18px;font-size:14px}
+label{display:block;font-size:12px;font-weight:700;color:#475569;margin:12px 0 6px;text-transform:uppercase}
+input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font-size:15px}
+button{width:100%;margin-top:18px;border:0;border-radius:10px;background:#2563eb;color:#fff;padding:12px;font-weight:800;cursor:pointer}
+.err{color:#dc2626;margin-top:12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>BMS Monitor</h2>
+  <div class="sub">Đăng nhập hệ thống giám sát pin</div>
+  <label>Tài khoản</label>
+  <input id="username" autocomplete="username" placeholder="admin">
+  <label>Mật khẩu</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+  <button onclick="login()">Đăng nhập</button>
+  <div id="err" class="err"></div>
+</div>
+<script>
+async function login(){
+  const err=document.getElementById('err');
+  err.textContent='';
+  try{
+    const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      username:document.getElementById('username').value.trim(),
+      password:document.getElementById('password').value
+    })});
+    const json=await res.json();
+    if(!json.ok){err.textContent=json.error||'Đăng nhập thất bại';return;}
+    location.href='/dashboard/';
+  }catch(e){err.textContent='Không kết nối được server: '+e.message;}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+</script>
+</body>
+</html>

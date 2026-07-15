@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lịch sử BMS</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f8fafc;margin:0;padding:18px;color:#0f172a}
+.wrap{max-width:1180px;margin:auto}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+button,select{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:10px 12px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid #e2e8f0;padding:10px;text-align:left;font-size:14px}
+th{background:#f1f5f9;color:#475569;text-transform:uppercase;font-size:12px}
+a{color:#2563eb;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h2>Lịch sử dữ liệu BMS</h2><a href="/dashboard/">← Về Dashboard</a></div>
+    <div><select id="deviceSelect"></select><button onclick="loadHistory()">Tải lại</button></div>
+  </div>
+  <table>
+    <thead><tr><th>Thời gian</th><th>Thiết bị</th><th>Điện áp</th><th>Dòng</th><th>SOC</th><th>Nhiệt độ</th><th>Tải</th></tr></thead>
+    <tbody id="tbody"><tr><td colspan="7">Đang tải...</td></tr></tbody>
+  </table>
+</div>
+<script>
+async function loadDevices(){
+  const s=document.getElementById('deviceSelect');
+  const r=await fetch('/api/my-devices'); const j=await r.json();
+  s.innerHTML='';
+  (j.devices||[]).forEach(d=>{const o=document.createElement('option');o.value=d.device_id;o.textContent=d.device_id;s.appendChild(o);});
+}
+async function loadHistory(){
+  const dev=document.getElementById('deviceSelect').value;
+  const url='/api/history?limit=100'+(dev?'&device_id='+encodeURIComponent(dev):'');
+  const r=await fetch(url); const data=await r.json();
+  const rows=Array.isArray(data)?data:(data.data||data.rows||[]);
+  document.getElementById('tbody').innerHTML=rows.map(x=>`<tr>
+    <td>${x.created_at||x.time||''}</td><td>${x.device_id||''}</td><td>${x.pack_v??''}</td><td>${x.current_a??''}</td><td>${x.soc??''}</td><td>${x.temp_c??''}</td><td>${x.load_level_w??0}W</td>
+  </tr>`).join('')||'<tr><td colspan="7">Không có dữ liệu</td></tr>';
+}
+loadDevices().then(loadHistory).catch(e=>document.getElementById('tbody').innerHTML='<tr><td colspan="7">'+e.message+'</td></tr>');
+</script>
+</body>
+</html>

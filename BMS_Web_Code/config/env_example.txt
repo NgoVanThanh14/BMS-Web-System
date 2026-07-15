@@ -1,0 +1,14 @@
+MQTT_HOST=your_vps_ip_or_domain
+MQTT_PORT=1883
+MQTT_USER=your_mqtt_user
+MQTT_PASS=your_mqtt_password
+MQTT_TOPIC_DATA=bms/data
+
+DB_HOST=127.0.0.1
+DB_NAME=bms_db
+DB_USER=your_db_user
+DB_PASS=your_db_password
+
+WEB_PORT=3000
+SESSION_SECRET=change_this_secret
+DOMAIN=https://bms.info.vn/dashboard/
